@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goodpack - Extracteur de Données PDF vers Excel</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Banner -->
+        <header>
+            <div class="brand-section">
+                <div class="brand-logo-placeholder">GP</div>
+                <div class="brand-info">
+                    <h1>Goodpack Europe PO Extractor</h1>
+                    <p>Système d'extraction et de visualisation de documents PDF</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <!-- Status indicator -->
+            </div>
+        </header>
+
+        <!-- Main Layout Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Hand: Pictorial Action Hub -->
+            <div class="sidebar-panel">
+                <!-- Dropzone Area -->
+                <div class="glass-card">
+                    <div class="card-title">
+                        <i data-lucide="file-plus"></i> Importer
+                    </div>
+                    <div class="upload-dropzone" id="dropzone">
+                        <i data-lucide="upload-cloud" class="upload-icon"></i>
+                        <p>Glissez vos Purchase Orders PDF ici</p>
+                        <span>ou cliquez pour parcourir</span>
+                        <input type="file" id="file-input" accept=".pdf" multiple />
+                    </div>
+                </div>
+
+                <!-- Pictorial Navigation Buttons (Replacing Tabs) -->
+                <div class="glass-card">
+                    <div class="card-title">
+                        <i data-lucide="sliders"></i> Actions Rapides
+                    </div>
+                    <div class="actions-container">
+                        <!-- Manual entry -->
+                        <button class="action-btn-card btn-manual" id="btn-manual-entry">
+                            <div class="action-icon-wrapper">
+                                <i data-lucide="plus-circle"></i>
+                            </div>
+                            <div class="action-info-text">
+                                <h3>Saisie Manuelle</h3>
+                                <p>Créer un Purchase Order scindé</p>
+                            </div>
+                        </button>
+
+                        <!-- Load Sample -->
+                        <button class="action-btn-card btn-sample" id="btn-load-sample">
+                            <div class="action-icon-wrapper">
+                                <i data-lucide="file-text"></i>
+                            </div>
+                            <div class="action-info-text">
+                                <h3>Afficher les Versions PDF</h3>
+                                <p>Consulter les documents PDF importés</p>
+                            </div>
+                        </button>
+
+                        <!-- Export Excel -->
+                        <button class="action-btn-card btn-excel" id="btn-export-excel">
+                            <div class="action-icon-wrapper">
+                                <i data-lucide="file-spreadsheet"></i>
+                            </div>
+                            <div class="action-info-text">
+                                <h3>Télécharger Excel</h3>
+                                <p>Exporter l'historique complet (.xlsx)</p>
+                            </div>
+                        </button>
+
+                        <!-- Clear History -->
+                        <button class="action-btn-card btn-danger" id="btn-clear-history">
+                            <div class="action-icon-wrapper">
+                                <i data-lucide="trash-2"></i>
+                            </div>
+                            <div class="action-info-text">
+                                <h3>Vider l'Historique</h3>
+                                <p>Effacer définitivement la base</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Hand: Data Dashboard & Table -->
+            <div class="main-board">
+                
+                <!-- Stats Indicators -->
+                <div class="stats-container">
+                    <div class="stat-card primary-theme">
+                        <div class="stat-details">
+                            <h4>Total Commandes (PDF)</h4>
+                            <span class="stat-value" id="stat-total-pos">0</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i data-lucide="folder-open"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h4>Lignes Historique</h4>
+                            <span class="stat-value" id="stat-total-lines">0</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i data-lucide="list-ordered"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h4>Quantité Totale</h4>
+                            <span class="stat-value" id="stat-total-qty">0</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i data-lucide="package"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card primary-theme">
+                        <div class="stat-details">
+                            <h4>Montant Net Cumulé (€)</h4>
+                            <span class="stat-value" id="stat-total-amount">0.00</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i data-lucide="credit-card"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Board -->
+                <div class="glass-card">
+                    <div class="board-header">
+                        <div class="board-title-group">
+                            <h2>Historique des commandes Goodpack</h2>
+                            <p>Les rubriques CLEAN et HANDLING sont scindées sur une même ligne par PDF</p>
+                        </div>
+                        <div class="table-controls" style="flex-wrap: wrap; gap: 16px;">
+                            <!-- Depot Filter Buttons -->
+                            <div class="filter-buttons-group" id="depot-filter-group">
+                                <button class="filter-pill active" data-depot="all"><i data-lucide="globe"></i> Tous les dépôts</button>
+                                <button class="filter-pill" data-depot="abidjan"><i data-lucide="map"></i> Abidjan</button>
+                                <button class="filter-pill" data-depot="sanpedro"><i data-lucide="anchor"></i> San Pedro</button>
+                            </div>
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search" class="search-icon"></i>
+                                <input type="text" class="search-input" id="search-db" placeholder="Rechercher par ITR, PO, Date...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Data Grid -->
+                    <div class="table-wrapper">
+                        <table id="data-table">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2">ITR N°</th>
+                                    <th rowspan="2">P.O. Number</th>
+                                    <th rowspan="2">Date</th>
+                                    <th rowspan="2">From</th>
+                                    <th rowspan="2">Pickup Address</th>
+                                    <th rowspan="2">Delivery Address</th>
+                                    <th colspan="3" style="text-align: center; background-color: #e8eef3; border-bottom: 2px solid var(--accent);">IBC_CLEAN_BLENDED (Nettoyage)</th>
+                                    <th colspan="3" style="text-align: center; background-color: #edf4f0; border-bottom: 2px solid var(--primary);">IBC_HANDLING (Manutention)</th>
+                                    <th rowspan="2" style="background-color: var(--primary-light);">Net Amount (€)</th>
+                                    <th rowspan="2" style="text-align: center;">Actions</th>
+                                </tr>
+                                <tr>
+                                    <th style="background-color: #e8eef3;">Qty</th>
+                                    <th style="background-color: #e8eef3;">Unit Price</th>
+                                    <th style="background-color: #e8eef3;">Net Amount</th>
+                                    <th style="background-color: #edf4f0;">Qty</th>
+                                    <th style="background-color: #edf4f0;">Unit Price</th>
+                                    <th style="background-color: #edf4f0;">Net Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Section -->
+        <footer>
+            <p>Goodpack PO Extractor Engine v1.3 • Fonctionne entièrement en local et protège vos données.</p>
+        </footer>
+    </div>
+
+    <!-- Modal Form (Create/Edit Entry) -->
+    <div class="modal-overlay" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title-text"><i data-lucide="edit-3"></i> Modifier la commande</h3>
+                <button class="modal-close-btn" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-form" class="form-grid">
+                    <input type="hidden" id="field-row-id" />
+                    
+                    <!-- Header Block -->
+                    <div class="form-group">
+                        <label class="form-label" for="field-itr">ITR N°</label>
+                        <input type="text" class="form-control" id="field-itr" placeholder="Ex: 5004826972" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-po">P.O. Number</label>
+                        <input type="text" class="form-control" id="field-po" placeholder="Ex: 4501708295" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-date">Date</label>
+                        <input type="text" class="form-control" id="field-date" placeholder="Ex: 15.07.2026" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-from">From</label>
+                        <input type="text" class="form-control" id="field-from" placeholder="Ex: Sharon Mey (GPSA)" required />
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label" for="field-pickup">Pickup Address</label>
+                        <textarea class="form-control" id="field-pickup" placeholder="Adresse d'enlèvement..." required></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label" for="field-delivery">Delivery Address</label>
+                        <textarea class="form-control" id="field-delivery" placeholder="Adresse de livraison..." required></textarea>
+                    </div>
+                    
+                    <!-- Clean Blended Block -->
+                    <div class="form-group full-width" style="margin-top: 10px;">
+                        <h4 style="border-bottom: 2px solid var(--accent); padding-bottom: 4px; color: var(--accent); font-weight: 700; font-size: 13px;">IBC_CLEAN_BLENDED (Nettoyage)</h4>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-clean-qty">Quantity (Clean)</label>
+                        <input type="number" class="form-control" id="field-clean-qty" placeholder="Ex: 216" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-clean-price">Local Curr (Unit Price)</label>
+                        <input type="number" step="0.001" class="form-control" id="field-clean-price" placeholder="Ex: 0.70" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-clean-netamount">Net Amount</label>
+                        <input type="number" step="0.01" class="form-control" id="field-clean-netamount" placeholder="Ex: 151.20" required />
+                    </div>
+
+                    <!-- Handling Block -->
+                    <div class="form-group full-width" style="margin-top: 10px;">
+                        <h4 style="border-bottom: 2px solid var(--primary); padding-bottom: 4px; color: var(--primary); font-weight: 700; font-size: 13px;">IBC_HANDLING (Manutention)</h4>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-handling-qty">Quantity (Handling)</label>
+                        <input type="number" class="form-control" id="field-handling-qty" placeholder="Ex: 216" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-handling-price">Local Curr (Unit Price)</label>
+                        <input type="number" step="0.001" class="form-control" id="field-handling-price" placeholder="Ex: 0.65" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-handling-netamount">Net Amount</label>
+                        <input type="number" step="0.01" class="form-control" id="field-handling-netamount" placeholder="Ex: 140.40" required />
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="modal-cancel">Annuler</button>
+                <button class="btn-primary" id="modal-save">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal PDF List View -->
+    <div class="modal-overlay" id="pdf-list-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i data-lucide="folder-search"></i> Versions des documents PDF importés</h3>
+                <button class="modal-close-btn" id="pdf-list-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="pdf-list-container" id="pdf-list-container">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="btn-close-pdf-list">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal PDF Viewer Frame -->
+    <div class="modal-overlay" id="pdf-viewer-modal">
+        <div class="modal-content" style="max-width: 950px; height: 92vh;">
+            <div class="modal-header">
+                <h3 id="pdf-viewer-title"><i data-lucide="file-text"></i> Visualisation du PDF</h3>
+                <button class="modal-close-btn" id="pdf-viewer-close">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 0; display: flex; flex-direction: column; height: 100%;">
+                <iframe id="pdf-frame" style="width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background Processing HUD Overlay -->
+    <div class="progress-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <p id="loading-text">Extraction des données du PDF en cours...</p>
+    </div>
+
+    <!-- Notification Toast Deck -->
+    <div class="toast-container" id="toast-deck"></div>
+
+    <!-- External Library Inclusions -->
+    <!-- PDFJS for Client-Side Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    </script>
+    <!-- SheetJS for Client-Side Excel Generation -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
